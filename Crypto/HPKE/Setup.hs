@@ -31,7 +31,8 @@ setupBaseS
     -> KDF_ID
     -> AEAD_ID
     -> Maybe EncodedSecretKey
-    -- ^ My ephemeral secret key. Automatically generated if 'Nothing'
+    -- ^ My ephemeral secret key. Automatically generated if 'Nothing'.
+    --   For MLKEM768-X25519 it is the 64 bytes of encapsulation randomness.
     -> Maybe EncodedSecretKey
     -- ^ My secret key for authentication.
     --   @mode_base@ is used if 'Nothing'. @mode_auth@ is used, otherwise.
@@ -77,7 +78,8 @@ setupPSKS
     -> KDF_ID
     -> AEAD_ID
     -> Maybe EncodedSecretKey
-    -- ^ My ephemeral secret key. Automatically generated if 'Nothing'
+    -- ^ My ephemeral secret key. Automatically generated if 'Nothing'.
+    --   For MLKEM768-X25519 it is the 64 bytes of encapsulation randomness.
     -> Maybe EncodedSecretKey
     -- ^ My secret key for authentication.
     --   @mode_psk@ is used if 'Nothing'. @mode_auth_psk@ is used, otherwise.
@@ -127,7 +129,8 @@ setupS
     -> KDF_ID
     -> AEAD_ID
     -> Maybe EncodedSecretKey
-    -- ^ My ephemeral secret key. Automatically generated if 'Nothing'
+    -- ^ My ephemeral secret key. Automatically generated if 'Nothing'.
+    --   For MLKEM768-X25519 it is the 64 bytes of encapsulation randomness.
     -> Maybe EncodedSecretKey
     -- ^ My secret key, for the authenticated modes.
     -> EncodedPublicKey

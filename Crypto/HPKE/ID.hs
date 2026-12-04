@@ -17,6 +17,7 @@ module Crypto.HPKE.ID (
         DHKEM_P521_HKDF_SHA512,
         DHKEM_X25519_HKDF_SHA256,
         DHKEM_X448_HKDF_SHA512,
+        MLKEM768_X25519,
         ..
     ),
     suiteKEM,
@@ -115,6 +116,8 @@ pattern DHKEM_X25519_HKDF_SHA256 :: KEM_ID
 pattern DHKEM_X25519_HKDF_SHA256  = KEM_ID 0x0020
 pattern DHKEM_X448_HKDF_SHA512   :: KEM_ID
 pattern DHKEM_X448_HKDF_SHA512    = KEM_ID 0x0021
+pattern MLKEM768_X25519          :: KEM_ID
+pattern MLKEM768_X25519           = KEM_ID 0x647a
 
 instance Show KEM_ID where
     show DHKEM_P256_HKDF_SHA256   = "DHKEM(P-256, HKDF-SHA256)"
@@ -122,6 +125,7 @@ instance Show KEM_ID where
     show DHKEM_P521_HKDF_SHA512   = "DHKEM(P-521, HKDF-SHA512)"
     show DHKEM_X25519_HKDF_SHA256 = "DHKEM(X25519, HKDF-SHA256)"
     show DHKEM_X448_HKDF_SHA512   = "DHKEM(X448, HKDF-SHA512)"
+    show MLKEM768_X25519          = "MLKEM768-X25519"
     show (KEM_ID n)               = "KEM_ID 0x" ++ printf "%04x" n
 {- FOURMOLU_ENABLE -}
 
