@@ -11,12 +11,16 @@ description:
 
 category:           Cryptography
 build-type:         Simple
-extra-source-files: ChangeLog.md
+extra-source-files:
+    ChangeLog.md
+    test/vectors/README.md
+    test/vectors/xwing.json
 
 library
     exposed-modules:  Crypto.HPKE
                       Crypto.HPKE.DHKEM
                       Crypto.HPKE.Internal
+                      Crypto.HPKE.MLKEM768X25519
     other-modules:    Crypto.HPKE.AEAD
                       Crypto.HPKE.Context
                       Crypto.HPKE.Error
@@ -52,6 +56,7 @@ test-suite spec
                         A5Spec
                         A6Spec
                         DHKEMSpec
+                        MLKEM768X25519Spec
                         SecretSpec
                         Test
 
@@ -60,9 +65,11 @@ test-suite spec
     ghc-options:        -Wall -threaded -rtsopts
     build-depends:
         base >=4.9 && <5,
+        aeson,
         bytestring,
         base16-bytestring >=1.0 && <1.1,
         crypton >=2.1.8 && <2.4,
         hpke,
         hspec,
+        QuickCheck,
         ram >=0.19 && <0.23
