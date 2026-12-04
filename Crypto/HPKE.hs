@@ -59,6 +59,7 @@ nEnc DHKEM_P384_HKDF_SHA384   = Just  97
 nEnc DHKEM_P521_HKDF_SHA512   = Just 133
 nEnc DHKEM_X25519_HKDF_SHA256 = Just  32
 nEnc DHKEM_X448_HKDF_SHA512   = Just  56
+nEnc MLKEM768_X25519          = Just 1120
 nEnc _                        = Nothing
 {- FOURMOLU_ENABLE -}
 
