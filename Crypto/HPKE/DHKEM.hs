@@ -52,11 +52,11 @@ import Crypto.ECC (
     EllipticCurveDH (..),
     KeyPair (..),
  )
-import Crypto.Error (CryptoError (..))
 import Crypto.KEM (KEM (..))
 import Crypto.Random (MonadRandom)
 import Data.Kind (Type)
 
+import Crypto.HPKE.Error
 import Crypto.HPKE.ID
 import Crypto.HPKE.KDF
 import Crypto.HPKE.KEM
@@ -292,15 +292,3 @@ groupOf _ = Proxy
 
 deriveOf :: forall proxy kem. HPKEKEMRegistered kem => proxy kem -> KeyDeriveFunction
 deriveOf p = extractAndExpand (hpkeKEMHash p) (suiteKEM (hpkeKEMID p))
-
--- | The class answers with a 'CryptoFailable', which carries a reason from
--- a fixed list and not a message.  What is lost is the string; what each
--- error means is kept.  'Crypto.HPKE.setupBaseS' and its neighbours still
--- throw the 'HPKEError' with its message.
-toCryptoFailable :: Either HPKEError a -> CryptoFailable a
-toCryptoFailable (Right a) = CryptoPassed a
-toCryptoFailable (Left e) = CryptoFailed $ case e of
-    DeserializeError _ -> CryptoError_PointFormatInvalid
-    EncapError _ -> CryptoError_ScalarMultiplicationInvalid
-    DecapError _ -> CryptoError_ScalarMultiplicationInvalid
-    _ -> CryptoError_ParameterInvalid
