@@ -19,6 +19,7 @@ library
                       Crypto.HPKE.Internal
     other-modules:    Crypto.HPKE.AEAD
                       Crypto.HPKE.Context
+                      Crypto.HPKE.Error
                       Crypto.HPKE.ID
                       Crypto.HPKE.KDF
                       Crypto.HPKE.KEM
