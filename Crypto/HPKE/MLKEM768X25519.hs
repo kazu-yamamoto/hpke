@@ -4,8 +4,8 @@
 
 -- | MLKEM768-X25519 as an instance of @crypton@'s 'KEM' class.
 --
--- This is the hybrid of draft-ietf-hpke-pq, KEM ID @0x647a@ (i.e. X-Wing,
--- draft-connolly-cfrg-xwing-kem).  ML-KEM-768 and X25519 each produce a
+-- This is the hybrid of draft-ietf-hpke-pq-05, KEM ID @0x647a@ (i.e. X-Wing,
+-- draft-connolly-cfrg-xwing-kem-11).  ML-KEM-768 and X25519 each produce a
 -- secret, and SHA3-256 over both secrets, the X25519 ciphertext, the
 -- recipient's X25519 public key and a fixed label gives the shared secret.
 --
@@ -19,7 +19,7 @@
 -- X25519.  X-Wing never fails there.  Only a low-order point can cause it,
 -- and no honest party sends one.
 --
--- There is no authenticated mode.  draft-ietf-hpke-pq section 7.2 says this
+-- There is no authenticated mode.  draft-ietf-hpke-pq-05 section 7.2 says this
 -- KEM has none, so 'authEncapWith' and 'authDecap' keep the class defaults,
 -- which refuse.
 module Crypto.HPKE.MLKEM768X25519 (
@@ -51,12 +51,12 @@ import Crypto.HPKE.Types
 
 ----------------------------------------------------------------
 
--- | MLKEM768-X25519 hybrid KEM of draft-ietf-hpke-pq (i.e. X-Wing).
+-- | MLKEM768-X25519 hybrid KEM of draft-ietf-hpke-pq-05 (i.e. X-Wing).
 data MLKEM768_X25519
 
 ----------------------------------------------------------------
 
--- Sizes from draft-ietf-hpke-pq section 8.2, and their parts.
+-- Sizes from draft-ietf-hpke-pq-05 section 8.2, and their parts.
 
 nPk, nSk, nEnc, nCoins :: Int
 nPk = 1216
