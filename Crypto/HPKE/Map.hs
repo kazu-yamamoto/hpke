@@ -15,7 +15,7 @@ import Crypto.HPKE.Types
 
 {- FOURMOLU_DISABLE -}
 -- | The five DHKEMs of RFC 9180 section 7.1 and the MLKEM768-X25519 hybrid
--- of draft-ietf-hpke-pq.  A KEM added here needs
+-- of draft-ietf-hpke-pq-05.  A KEM added here needs
 -- instances of 'Crypto.KEM.KEM' and 'HPKEKEM' and nothing else.
 defaultKEMMap :: [(KEM_ID, KEMAlg)]
 defaultKEMMap =

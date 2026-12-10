@@ -38,7 +38,7 @@ kem = Proxy
 
 ----------------------------------------------------------------
 
--- | X-Wing test vector from draft-connolly-cfrg-xwing-kem.
+-- | X-Wing test vector from draft-connolly-cfrg-xwing-kem-11.
 data XWingVector = XWingVector
     { xwvSeed :: !ByteString
     , xwvEseed :: !ByteString
@@ -63,7 +63,7 @@ loadXWingVectors :: IO [XWingVector]
 loadXWingVectors =
     either fail return . eitherDecodeStrict =<< BS.readFile "test/vectors/xwing.json"
 
--- | Base-mode test vector from draft-ietf-hpke-pq.
+-- | Base-mode test vector from draft-ietf-hpke-pq-05.
 data HPKEVector = HPKEVector
     { hvKEM :: !Word16
     , hvKDF :: !Word16
@@ -304,7 +304,7 @@ spec = do
             setupPSKR MLKEM768_X25519 HKDF_SHA256 ChaCha20Poly1305 sk (Just pk) enc "" psk pskID
                 `shouldThrow` isUnsupported
 
-    describe "MLKEM768-X25519 against the draft-ietf-hpke-pq vectors" $ do
+    describe "MLKEM768-X25519 against the draft-ietf-hpke-pq-05 vectors" $ do
         let suite kdf aead = filter (\v -> hvKDF v == kdf && hvAEAD v == aead) hpkeVectors
         it "has two vectors" $ length hpkeVectors `shouldBe` 2
         forM_ hpkeVectors $ \v -> do
