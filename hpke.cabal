@@ -66,11 +66,11 @@ test-suite spec
     ghc-options:        -Wall -threaded -rtsopts
     build-depends:
         base >=4.9 && <5,
-        aeson,
+        aeson >=2.0 && <2.4,
         bytestring,
         base16-bytestring >=1.0 && <1.1,
         crypton >=2.1.8 && <2.4,
         hpke,
         hspec,
-        QuickCheck,
+        QuickCheck >=2.14 && <2.20,
         ram >=0.19 && <0.23
