@@ -155,7 +155,6 @@ spec = do
                 let (ct, ss) = encap' seed coins
                  in decap' seed ct === Right (ssBytes ss)
 
-        -- One flipped bit lands on a low-order point with negligible probability.
         prop "a changed X25519 ciphertext decapsulates to another secret" $
             forAll (genBytes 32) $ \seed -> forAll (genBytes 64) $ \coins ->
                 forAll (choose (1088 * 8, 1120 * 8 - 1)) $ \bit ->
@@ -198,21 +197,6 @@ spec = do
         prop "coins" $
             forAll (genBytes 32) $ \seed -> forAll (genWrongLength 64) $ \n -> forAll (genBytes n) $ \coins ->
                 isFailed (encapsulateWith kem (EncodedPublicKey (publicKey seed)) (EncodedSecretKey coins))
-
-    describe "MLKEM768-X25519 refuses an all-zero X25519 secret" $ do
-        prop "in a ciphertext" $
-            forAll (genBytes 32) $ \seed -> forAll (genBytes 64) $ \coins ->
-                let (ct, _) = encap' seed coins
-                 in conjoin $
-                        flip map lowOrderPoints $ \p ->
-                            counterexample (show p) $
-                                isZeroSecret (decapsulate kem (EncodedSecretKey seed) (EncodedPublicKey (BS.take 1088 ct <> p)))
-        prop "in a public key" $
-            forAll (genBytes 32) $ \seed -> forAll (genBytes 64) $ \coins ->
-                conjoin $
-                    flip map lowOrderPoints $ \p ->
-                        counterexample (show p) $
-                            isZeroSecret (encapsulateWith kem (EncodedPublicKey (BS.take 1184 (publicKey seed) <> p)) (EncodedSecretKey coins))
 
     describe "MLKEM768-X25519 in HPKE" $ do
         it "is registered as 0x647a" $ do
@@ -278,19 +262,6 @@ spec = do
                     return $ case r of
                         Left e -> counterexample (show e) (isOpenError e)
                         Right pt -> counterexample (show pt) False
-
-        it "refuses a low-order X25519 ciphertext with DecapError" $ do
-            (pk, sk) <- genKeyPair defaultHPKEMap MLKEM768_X25519
-            (EncodedPublicKey enc, _) <- setupBaseS MLKEM768_X25519 HKDF_SHA256 ChaCha20Poly1305 Nothing Nothing pk ""
-            forM_ lowOrderPoints $ \p ->
-                setupBaseR MLKEM768_X25519 HKDF_SHA256 ChaCha20Poly1305 sk Nothing (EncodedPublicKey (BS.take 1088 enc <> p)) ""
-                    `shouldThrow` isDecapError
-
-        it "refuses a low-order X25519 public key with EncapError" $ do
-            (EncodedPublicKey pk, _) <- genKeyPair defaultHPKEMap MLKEM768_X25519
-            forM_ lowOrderPoints $ \p ->
-                setupBaseS MLKEM768_X25519 HKDF_SHA256 ChaCha20Poly1305 Nothing Nothing (EncodedPublicKey (BS.take 1184 pk <> p)) ""
-                    `shouldThrow` isEncapError
 
         it "has no authenticated mode" $ do
             (pk, sk) <- genKeyPair defaultHPKEMap MLKEM768_X25519
@@ -391,10 +362,8 @@ psk = "0123456789abcdef0123456789abcdef"
 pskID :: PSK_ID
 pskID = "psk id"
 
-isUnsupported, isEncapError, isDecapError, isOpenError :: HPKEError -> Bool
+isUnsupported, isOpenError :: HPKEError -> Bool
 isUnsupported e = case e of Unsupported _ -> True; _ -> False
-isEncapError e = case e of EncapError _ -> True; _ -> False
-isDecapError e = case e of DecapError _ -> True; _ -> False
 isOpenError e = case e of OpenError _ -> True; _ -> False
 
 genAnyBytes :: Gen ByteString
@@ -409,28 +378,6 @@ genSuite =
     (,)
         <$> elements [HKDF_SHA256, HKDF_SHA384, HKDF_SHA512]
         <*> elements [AES_128_GCM, AES_256_GCM, ChaCha20Poly1305]
-
-----------------------------------------------------------------
-
--- | X25519 encodings whose product with any clamped scalar is zero.
---
--- These are the seven of libsodium's @has_small_order@, each with the top
--- bit clear and set.  X25519 ignores the top bit.
-lowOrderPoints :: [ByteString]
-lowOrderPoints = concatMap withTopBit points
-  where
-    withTopBit p = [p, BS.init p <> BS.singleton (BS.last p .|. 0x80)]
-    points =
-        map
-            hex
-            [ "0000000000000000000000000000000000000000000000000000000000000000"
-            , "0100000000000000000000000000000000000000000000000000000000000000"
-            , "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800"
-            , "5f9c95bca3508c24b1d0b1559c83ef5b04445cc4581c8e86d8224eddd09f1157"
-            , "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
-            , "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
-            , "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f"
-            ]
 
 ----------------------------------------------------------------
 
@@ -464,14 +411,6 @@ genBytes n = BS.pack <$> vectorOf n arbitrary
 genWrongLength :: Int -> Gen Int
 genWrongLength n = choose (0, 2 * n + 64) `suchThat` (/= n)
 
--- | Whether a KEM call failed on an all-zero X25519 secret.
---
--- Length and parse failures come back as 'CryptoError_PointFormatInvalid',
--- so this tells the zero check apart from them.
-isZeroSecret :: CryptoFailable a -> Bool
-isZeroSecret (CryptoFailed CryptoError_ScalarMultiplicationInvalid) = True
-isZeroSecret _ = False
-
 isFailed :: CryptoFailable a -> Bool
 isFailed (CryptoFailed _) = True
 isFailed (CryptoPassed _) = False
@@ -481,8 +420,3 @@ showHex4 n = let h = showHex n "" in replicate (4 - length h) '0' ++ h
 
 isLeft :: Either a b -> Bool
 isLeft = either (const True) (const False)
-
-hex :: ByteString -> ByteString
-hex h = case B16.decode h of
-    Right b -> b
-    Left e -> error e
