@@ -14,11 +14,6 @@
 -- key on every use.  The coins 'encapsulateWith' takes are 64 bytes: the
 -- ML-KEM-768 randomness @m@, then the X25519 ephemeral secret key.
 --
--- One thing here goes beyond X-Wing.  An X25519 secret that comes out
--- all-zero is refused, on both sides, as RFC 9180 section 7.1.4 requires of
--- X25519.  X-Wing never fails there.  Only a low-order point can cause it,
--- and no honest party sends one.
---
 -- There is no authenticated mode.  draft-ietf-hpke-pq-05 section 7.2 says this
 -- KEM has none, so 'authEncapWith' and 'authDecap' keep the class defaults,
 -- which refuse.
@@ -165,7 +160,7 @@ encap (EncodedPublicKey pk) (EncodedSecretKey coins)
         (ctM, ssM) <- failWith EncapError "ML-KEM-768 encapsulation" $ encapsulateWith mlkem768 ekM m
         skE <- deserialize "X25519 ephemeral key" $ decodeScalar x25519 skEm
         let ctX = encodePoint x25519 $ scalarToPoint x25519 skE
-        ssX <- failWith EncapError "X25519 shared secret is all-zero" $ ecdh x25519 skE pkX
+            ssX = ecdhRaw x25519 skE pkX
         return (EncodedPublicKey (BA.convert ctM <> ctX), combine ssM ssX ctX pkXm)
 
 -- | @Decaps@ of X-Wing.
@@ -183,9 +178,7 @@ decap (EncodedSecretKey sk) (EncodedPublicKey enc)
         ssM <-
             failWith DecapError "ML-KEM-768 decapsulation" $
                 decapsulate mlkem768 (eskMLKEMDecapsulationKey esk) ctM
-        ssX <-
-            failWith DecapError "X25519 shared secret is all-zero" $
-                ecdh x25519 (eskX25519SecretKey esk) ctX
+        let ssX = ecdhRaw x25519 (eskX25519SecretKey esk) ctX
         return $ combine ssM ssX ctXm (eskX25519PublicKey esk)
 
 -- | X-Wing's combiner, @SHA3-256(ss_M || ss_X || ct_X || pk_X || label)@.
