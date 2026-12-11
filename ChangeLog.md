@@ -1,10 +1,10 @@
 # ChangeLog for hpke
 
-
 ## 0.4.1
 
 * Add support for the MLKEM768-X25519 hybrid KEM
   [#5](https://github.com/kazu-yamamoto/hpke/pull/5)
+
 ## 0.4.0
 
 * **Breaking**: `nEnc` and `nTag` return `Maybe Int`, with `Nothing` for an
